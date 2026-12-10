@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+Requires HUME 0.24.0 or later.
+
+- Breaking: the plugin needs HUME 0.24.0, which runs plugins on its own Scheme in place of
+  Steel.
+
 ## [4.0.0] - 2026-11-02
 
 Requires HUME 0.18.0 or later.

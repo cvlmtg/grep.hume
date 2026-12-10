@@ -28,18 +28,13 @@ To avoid touching a real `init.scm`, keep a scratch config that just declares
 `core:stdlib` and loads this plugin, and start HUME with `hume --config ./demo.scm <file>`
 — the data directory still resolves normally, so your checkout is still found.
 
-Editing `plugin.scm` with `core:steel-server` declared in your own `init.scm` gets you
-free-identifier diagnostics for HUME's own builtins (`live-picker!`, `call!`, and the rest) —
-see [Core Plugins](https://cvlmtg.github.io/HUME/core-plugins.html#core-steel-server) for the
-one-time `:steel-server-install`.
-
 ## Code standards
 
 - Editor command names are prefixed `grep/` (`grep/picker`), so they can't collide with
   another plugin's commands. The typed command `:grep` has no prefix.
 - Top-level `define`s carry the same `grep/` prefix as house style. They are private to the
-  plugin, so the prefix only sets them apart from HUME builtins and Steel functions
-  (`grep/split-once` wraps Steel's `split-once`). `lint.sh` checks it.
+  plugin, so the prefix only sets them apart from HUME's and Scheme's own procedures
+  (`grep/split-once`). `lint.sh` checks it.
 - Comments explain *why*, never *what*, and stay self-contained — no references to plan
   files or "as discussed". `;;;` documents the definition below it; `;;` marks a section
   banner or an inline aside.

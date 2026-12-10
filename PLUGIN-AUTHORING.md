@@ -75,10 +75,10 @@ shared prefix followed by `/` (`grep/picker`), so two plugins never collide on a
 leave typed commands unprefixed (`:grep`), as [Defining
 commands](https://cvlmtg.github.io/HUME/writing-plugins.html#defining-commands) describes.
 
-Top-level `define`s are a separate matter: HUME loads `plugin.scm` as a Steel module, so they
-are private to the plugin and need no prefix. This repo gives them the same `grep/` prefix as
-house style (`grep/program`, `grep/split-once`), to set them apart from HUME builtins and
-Steel functions, and `lint.sh` checks it.
+Top-level `define`s are a separate matter: HUME loads each plugin into an environment of its
+own, so they are private to the plugin and need no prefix. This repo gives them the same
+`grep/` prefix as house style (`grep/program`, `grep/split-once`), to set them apart from
+HUME's and Scheme's own procedures, and `lint.sh` checks it.
 
 ### Dependencies and config
 

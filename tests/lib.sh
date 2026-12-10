@@ -17,7 +17,7 @@ FIXTURES_DIR="$REPO_ROOT/tests/fixtures"
 
 # The two lines to change when copying this scaffolding to another plugin.
 PLUGIN_NAME="cvlmtg/grep.hume"
-MIN_HUME_VERSION="0.18.0" # keep in step with README's Requirements section and plugin.scm's load-time check
+MIN_HUME_VERSION="0.24.0" # keep in step with README's Requirements section and plugin.scm's load-time check
 
 # ── Resolving which `hume` to drive ─────────────────────────────────────────
 #
@@ -104,7 +104,8 @@ render_config() {
 # _launch_hume <config-template> <input-file> [NAME=value ...] [-- extra hume args...]
 #
 # Renders <config-template> via render_config, stages a throwaway
-# XDG_DATA_HOME with this working copy symlinked in as $PLUGIN_NAME, and
+# XDG_DATA_HOME with this working copy (or $PLUGIN_SOURCE, when a case sets
+# it) symlinked in as $PLUGIN_NAME, and
 # launches hume under tmux with cwd pinned to the repo root — a relative
 # fixture path, and the plugin's own search root if it has one, resolve
 # against it. Sets $SESSION and $WORKDIR, and arms a trap so `stop_hume`
@@ -124,7 +125,7 @@ _launch_hume() {
     WORKDIR="$(mktemp -d)"
     local data_dir="$WORKDIR/data/hume"
     mkdir -p "$data_dir/plugins/${PLUGIN_NAME%/*}"
-    ln -s "$REPO_ROOT" "$data_dir/plugins/$PLUGIN_NAME"
+    ln -s "${PLUGIN_SOURCE:-$REPO_ROOT}" "$data_dir/plugins/$PLUGIN_NAME"
     ln -s "$FIXTURES_DIR/themes" "$data_dir/themes" # for a config that sets 'theme
     export XDG_DATA_HOME="$WORKDIR/data"
 

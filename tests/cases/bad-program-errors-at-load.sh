@@ -7,4 +7,4 @@ source ./lib.sh
 
 start_hume_expect_load_error config/bad-program.scm "$FIXTURES_DIR/tree/scratch.txt"
 wait_for "$PLUGIN_NAME"
-wait_for "is not on PATH"
+wait_for "not on PATH — install it"

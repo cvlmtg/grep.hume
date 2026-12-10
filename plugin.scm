@@ -2,8 +2,8 @@
 
 (define grep/plugin "cvlmtg/grep.hume")
 
-(unless (hume-version>=? 0 18 0)
-  (error (string-append grep/plugin ": requires HUME 0.18.0 or later")))
+(unless (hume-version>=? 0 24 0)
+  (error (string-append grep/plugin ": requires HUME 0.24.0 or later")))
 
 (unless (member "core:stdlib" (declared-plugins))
   (error (string-append grep/plugin ": requires core:stdlib — (load-plugin! \"core:stdlib\") before (load-plugin! \"" grep/plugin "\")")))
@@ -29,7 +29,7 @@
 ;;; `--null`, needs 'format set explicitly. Windows' PATHEXT resolves "rg"
 ;;; to an "rg.exe" in any casing.
 (define grep/default-format
-  (let ([base (file-name grep/program)])
+  (let ([base (path-file-name grep/program)])
     (if (or (equal? base "rg") (equal? (string-downcase base) "rg.exe"))
         'vimgrep-null
         'grep)))
@@ -70,34 +70,39 @@
                                                       'end-char (selection-end-char primary)))]
                 ;; A whole-line selection ("x"/"X"/Ctrl+x) covers the
                 ;; line's trailing "\n", which isn't part of the pattern.
-                [line (if (ends-with? text "\n")
+                [line (if (string-suffix? "\n" text)
                           (substring text 0 (- (string-length text) 1))
                           text)])
            (and (not (grep/split-once line "\n")) line)))))
 
 ;; ── Result-row parsing ────────────────────────────────────────────────────────
 
-;;; Steel's `split-once` returns `#t` (not `#f`) when `sep` doesn't occur in
-;;; `s` — wrap it to fail closed the way every parser below expects.
+;;; `s` split at the first `sep`, as the list of the text before it and the
+;;; text after it, or #f when `sep` doesn't occur in `s`.
 (define (grep/split-once s sep)
-  (let ([parts (split-once s sep)])
-    (and (list? parts) parts)))
+  (let ([at (string-contains s sep)])
+    (and at (list (substring s 0 at) (string-copy s (+ at (string-length sep)))))))
 
 (define grep/nul "\x0;")
 
 ;;; A parsed result row. `byte-col` is #f when the format reports no column.
-(struct grep/hit (path line byte-col text))
+(define-record-type <grep/hit>
+  (grep/hit path line byte-col text)
+  grep/hit?
+  (path grep/hit-path)
+  (line grep/hit-line)
+  (byte-col grep/hit-byte-col)
+  (text grep/hit-text))
 
 ;;; 0-based char index at 1-based UTF-8 byte offset `byte-col` (rg
 ;;; `--vimgrep`'s column unit) — `goto-location!` counts chars, so a
 ;;; multi-byte character before the match needs this conversion. A
-;;; `byte-col` of #f or 1 lands at char 0. The `min` clamp is required, not
-;;; defensive: an out-of-range `end` on `bytes->string/utf8` is an
-;;; unrecoverable slice panic, not a catchable Steel error.
+;;; `byte-col` of #f or 1 lands at char 0, and one past the line's end, from
+;;; a malformed row, lands at its end instead of raising.
 (define (grep/byte-col->char-col line byte-col)
   (if (and byte-col (> byte-col 1))
-      (let ([bytes (string->bytes line)])
-        (string-length (bytes->string/utf8 bytes 0 (min (- byte-col 1) (bytes-length bytes)))))
+      (let ([bytes (string->utf8 line)])
+        (string-length (utf8->string bytes 0 (min (- byte-col 1) (bytevector-length bytes)))))
       0))
 
 ;;; Shared by both vimgrep shapes — they differ only in the path
@@ -151,7 +156,7 @@
 ;;; A span that takes the picker's selected style on the selected row, where
 ;;; a theme's own color for `scope` can match that style's background.
 (define (grep/part-span start end scope)
-  (hash-insert (grep/span start end scope) 'selected-scope "ui.text.focus"))
+  (hashmap-set (grep/span start end scope) 'selected-scope "ui.text.focus"))
 
 ;;; Char index in `text` where `query` occurs, compared without case, or #f.
 ;;; `char-col` is where the search program reported its match, kept only when
@@ -161,13 +166,10 @@
 ;;; matched.
 (define (grep/match-start text char-col query)
   (let* ([len (string-length query)]
-         [index-in (lambda (haystack needle)
-                     (let ([parts (grep/split-once haystack needle)])
-                       (and parts (string-length (car parts)))))]
          [start (and (> len 0)
                      (or char-col
-                         (index-in text query)
-                         (index-in (string-downcase text) (string-downcase query))))])
+                         (string-contains text query)
+                         (string-contains (string-downcase text) (string-downcase query))))])
     (and start
          (<= (+ start len) (string-length text))
          (string-ci=? (substring text start (+ start len)) query)
@@ -183,7 +185,7 @@
          [byte-col (grep/hit-byte-col hit)]
          [text (grep/hit-text hit)]
          [col (and byte-col (number->string byte-col))]
-         [indent (- (string-length text) (string-length (trim-start text)))]
+         [indent (- (string-length text) (string-length (string-trim text)))]
          ;; As much of the text as the row can show, so a long line costs
          ;; no more than a short one. A match past it is off screen and
          ;; gets no highlight. The extra cell is for the "…" `string-fit`
@@ -193,9 +195,9 @@
          ;; Indentation stops at the match, so a query starting with spaces
          ;; still shows what it matched.
          [cut (min indent (or match indent))]
-         [shown (substring window cut)]
-         [name (file-name path)]
-         [base (if (and (not (equal? name "")) (ends-with? path name)) name path)]
+         [shown (string-copy window cut)]
+         [name (path-file-name path)]
+         [base (if (and name (string-suffix? name path)) name path)]
          [location (string-append ":" line (if col (string-append ":" col) "") ":")]
          [dir-cells (max 0 (- budget
                               (string-width (string-append base location))
