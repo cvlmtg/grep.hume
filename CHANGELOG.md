@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [5.0.0] - 2026-12-12
 
 Requires HUME 0.24.0 or later.
 
