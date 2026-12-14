@@ -17,13 +17,16 @@ falling back to `grep`. Any other program can be configured (see below).
   load; a missing or misconfigured binary errors immediately instead of
   producing a silently empty picker.
 
+These are the latest commit's requirements. A release's own HUME version is at
+the top of its entry in [CHANGELOG.md](CHANGELOG.md).
+
 ## Install
 
-Add this to your `init.scm`:
+Add the plugin to your `init.scm`, pinned to its latest release:
 
 ```scheme
 (load-plugin! "core:stdlib")
-(load-plugin! "cvlmtg/grep.hume")
+(load-plugin! "cvlmtg/grep.hume" #:ref "v5.0.0")
 ```
 
 Then, from inside HUME:
@@ -35,17 +38,24 @@ Then, from inside HUME:
 
 `:plum-install-plugins` clones the repo *after* `init.scm` has already run,
 so the plugin doesn't exist on disk yet at that point — `:reload-config`
-re-evaluates `init.scm` now that it does. `:plum-update-plugins` pulls
-updates the same way, no reload needed until you actually want the new code
-active.
+re-evaluates `init.scm` now that it does.
 
-To stay on a release instead of the latest commit, pin its tag with `#:ref`:
+To move to a newer release, change the tag, run `:plum-update-plugins`, then
+`:reload-config`. [CHANGELOG.md](CHANGELOG.md) lists each release and the HUME
+version it needs.
+
+### Latest commit
+
+To run the plugin on HUME's nightly build, or to try its next release before
+it is tagged, leave out `#:ref`:
 
 ```scheme
-(load-plugin! "cvlmtg/grep.hume" #:ref "v2.0.0")
+(load-plugin! "cvlmtg/grep.hume")
 ```
 
-Run `:plum-update-plugins` after changing or removing a `#:ref`.
+`:plum-update-plugins` then pulls the latest commit, and `:reload-config`
+loads it. The latest commit can need a HUME newer than the latest release:
+see [Requirements](#requirements).
 
 ## Usage
 

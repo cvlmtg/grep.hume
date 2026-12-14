@@ -111,7 +111,7 @@ What's left to check by hand, because it needs a platform this suite doesn't run
 
 1. Rename CHANGELOG.md's `## Unreleased` heading to `## [X.Y.Z] - YYYY-MM-DD`. See
    [PLUGIN-AUTHORING.md](PLUGIN-AUTHORING.md#releasing) for which part of the version to
-   bump.
+   bump. Set README's Install `#:ref` to `vX.Y.Z` in the same commit.
 2. Check that HUME has tagged `v` + `MIN_HUME_VERSION`, so CI ran against a stable
    release rather than nightly, and that CI on `main` is green.
 3. Tag and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
