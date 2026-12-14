@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+Requires HUME 0.25.0 or later.
+
+- Breaking: the plugin needs HUME 0.25.0, whose `:` help shows how to write `:grep`'s
+  pattern.
+- `z /` and `:grep` have short descriptions, which fit HUME's key-hint box and `:` help.
+
 ## [5.0.0] - 2026-12-12
 
 Requires HUME 0.24.0 or later.

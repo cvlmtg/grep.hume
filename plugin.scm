@@ -2,8 +2,8 @@
 
 (define grep/plugin "cvlmtg/grep.hume")
 
-(unless (hume-version>=? 0 24 0)
-  (error (string-append grep/plugin ": requires HUME 0.24.0 or later")))
+(unless (hume-version>=? 0 25 0)
+  (error (string-append grep/plugin ": requires HUME 0.25.0 or later")))
 
 (unless (member "core:stdlib" (declared-plugins))
   (error (string-append grep/plugin ": requires core:stdlib — (load-plugin! \"core:stdlib\") before (load-plugin! \"" grep/plugin "\")")))
@@ -255,11 +255,12 @@
 ;; ── Commands ──────────────────────────────────────────────────────────────────
 
 (define-typed-command! "grep"
-  "Live-grep the working directory in the fuzzy picker. Optional argument seeds the pattern, e.g. :grep TODO"
-  (lambda (pane arg) (grep/open! pane (or arg ""))))
+  "Live-grep the working directory in the picker."
+  (lambda (pane arg) (grep/open! pane (or arg "")))
+  #:usage "[<pattern>]")
 
 (define-command! "grep/picker"
-  "Live-grep the working directory, seeded with the primary selection (when it's non-collapsed and confined to one line)."
+  "Live-grep, seeded with the primary selection."
   (lambda (pane) (grep/open! pane (or (grep/primary-selection-text pane) ""))))
 
 ;; ── Keybindings ───────────────────────────────────────────────────────────────
