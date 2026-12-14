@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # invariants this repo documents that only this script enforces:
 # - README's Config table matches the keys plugin.scm actually reads
-# - README's Requirements version, plugin.scm's load-time version check and
-#   its error message all match tests/lib.sh's MIN_HUME_VERSION
+# - README's Requirements version and plugin.scm's version error message match
+#   the version plugin.scm's load-time check asks for
 # - every top-level define uses this plugin's naming prefix
 # - no tabs or trailing whitespace in a .scm file.
 set -euo pipefail
@@ -67,23 +67,16 @@ diff_sets "README Config table" \
     "is read via stdlib/config-* but missing from README's Config table" \
     "$readme_keys" "$plugin_keys"
 
-# --- README's Requirements version vs tests/lib.sh's MIN_HUME_VERSION ------
-min_version="$(grep -oE '^MIN_HUME_VERSION="[^"]*"' tests/lib.sh | grep -oE '"[^"]*"' | tr -d '"')"
+# --- README's Requirements and plugin.scm's error vs plugin.scm's check ------
+min_version="$(source tests/lib.sh && echo "$MIN_HUME_VERSION")"
 readme_version="$(grep -oE '^- HUME [0-9]+\.[0-9]+\.[0-9]+ or later\.' README.md | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')"
 if [[ "$min_version" != "$readme_version" ]]; then
-    note "README Requirements says HUME $readme_version, but tests/lib.sh's MIN_HUME_VERSION is $min_version"
-fi
-
-# --- plugin.scm's load-time version check vs MIN_HUME_VERSION ---------------
-check_version="$(grep -oE '\(hume-version>=\? [0-9]+ [0-9]+ [0-9]+\)' plugin.scm \
-    | grep -oE '[0-9]+ [0-9]+ [0-9]+' | tr ' ' '.')"
-if [[ "$min_version" != "$check_version" ]]; then
-    note "plugin.scm checks (hume-version>=? ${check_version//./ }), but tests/lib.sh's MIN_HUME_VERSION is $min_version"
+    note "README Requirements says HUME $readme_version, but plugin.scm's version check asks for $min_version"
 fi
 message_version="$(grep -oE 'requires HUME [0-9]+\.[0-9]+\.[0-9]+ or later' plugin.scm \
     | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')"
 if [[ "$min_version" != "$message_version" ]]; then
-    note "plugin.scm's error says HUME $message_version, but tests/lib.sh's MIN_HUME_VERSION is $min_version"
+    note "plugin.scm's error says HUME $message_version, but its version check asks for $min_version"
 fi
 
 # --- every top-level define uses $PREFIX ------------------------------------

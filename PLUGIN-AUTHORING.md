@@ -20,7 +20,7 @@ tests, lint, CI and releases.
 
    Start a `CHANGELOG.md` and pick a `LICENSE` of your own.
 2. Change the lines that name this plugin:
-   - `tests/lib.sh`: `PLUGIN_NAME` and `MIN_HUME_VERSION`;
+   - `tests/lib.sh`: `PLUGIN_NAME`;
    - `scripts/lint.sh`: `PREFIX`;
    - `plugin.scm`: the `<prefix>plugin` define, the `(hume-version>=? …)` check and the
      version in its error message;
@@ -92,16 +92,18 @@ the first time a command needs it.
 
 ### Version gating
 
-One minimum HUME version appears in four places, and `lint.sh` fails if they differ:
+The minimum HUME version is set in `plugin.scm`'s `(hume-version>=? X Y Z)` check, which
+refuses to load on an older editor. Two places repeat it, and `lint.sh` fails if either
+differs:
 
-- `plugin.scm`'s `(hume-version>=? X Y Z)` check, which refuses to load on an older editor;
 - the version named in that check's error message;
-- `tests/lib.sh`'s `MIN_HUME_VERSION`, which `hume_resolve` checks against the `hume` the
-  tests drive before running any case. A too-old binary would otherwise fail every case in
-  unrelated-looking ways, such as an opaque tmux "no server running". A nightly reports a
-  version like `0.17.0-<sha>`; the check strips the suffix, so a nightly of the required
-  version passes;
 - the README's Requirements line.
+
+`tests/lib.sh` reads the version from the check into `MIN_HUME_VERSION`, which CI uses to
+pick a HUME release and which `hume_resolve` checks against the `hume` the tests drive before
+running any case. A too-old binary would otherwise fail every case in unrelated-looking
+ways, such as an opaque tmux "no server running". A nightly reports a version like
+`0.17.0-<sha>`; the check strips the suffix, so a nightly of the required version passes.
 
 A development build reports the release it is heading toward, so the plugin can require a
 version HUME hasn't released yet and still load on that cycle's nightly.
@@ -123,7 +125,7 @@ editor through `tmux` instead:
   expected output is exact bytes that don't change with the binary's version.
 - `./tests/run.sh` runs every case; `./tests/run.sh <name>…` runs only the named ones.
 
-`tests/lib.sh` and `tests/run.sh` have nothing grep.hume-specific beyond the two lines named
+`tests/lib.sh` and `tests/run.sh` have nothing grep.hume-specific beyond the one line named
 in [Starting your own plugin](#starting-your-own-plugin-from-this-repo).
 
 ## Lint and CI
@@ -134,7 +136,7 @@ shapes, so keep them when adapting the files:
 | Check | Shape it reads |
 |---|---|
 | README's Config table lists the keys `plugin.scm` reads, no more and no fewer | table rows whose first cell is a lowercase, hyphenated quoted symbol in backticks (`` `'debounce-ms` ``), and calls of the form `(call! "stdlib/config-…" <prefix>plugin <prefix>cfg 'key …)` |
-| The minimum HUME version matches everywhere | `- HUME X.Y.Z or later.` in the README, `(hume-version>=? X Y Z)` and `requires HUME X.Y.Z or later` in `plugin.scm`, `MIN_HUME_VERSION="X.Y.Z"` in `tests/lib.sh` |
+| The README and the error message name the version `plugin.scm`'s check asks for | one `(hume-version>=? X Y Z)` and `requires HUME X.Y.Z or later` in `plugin.scm`, `- HUME X.Y.Z or later.` in the README |
 | Every top-level define is prefixed | `(define <prefix>name …)` and `(define (<prefix>name …) …)` |
 | No tabs or trailing whitespace in `.scm` files | every `.scm` file in the repo |
 

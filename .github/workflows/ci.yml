@@ -17,7 +17,7 @@ jobs:
       # No source build: HUME ships a ready-to-run release archive, and
       # tests/ is a black-box suite that only needs a `hume` binary on
       # PATH. Which release gets downloaded follows tests/lib.sh's
-      # MIN_HUME_VERSION (the one place that version is set): the newest
+      # MIN_HUME_VERSION, read from plugin.scm's version check: the newest
       # stable release once it ships that version, nightly until then.
       # tests/lib.sh's hume_resolve still enforces the minimum itself, so a
       # stale download fails loudly there rather than silently here.
