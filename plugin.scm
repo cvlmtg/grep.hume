@@ -2,8 +2,14 @@
 
 (define grep/plugin "cvlmtg/grep.hume")
 
-(unless (hume-version>=? 0 25 0)
-  (error (string-append grep/plugin ": requires HUME 0.25.0 or later")))
+;;; The one place the minimum HUME version is set: tests/lib.sh reads it from
+;;; here, and lint.sh checks README's Requirements against it.
+(define grep/min-hume-version '(0 25 0))
+
+(unless (apply hume-version>=? grep/min-hume-version)
+  (error (string-append grep/plugin ": requires HUME "
+                        (string-join (map number->string grep/min-hume-version) ".")
+                        " or later")))
 
 (unless (member "core:stdlib" (declared-plugins))
   (error (string-append grep/plugin ": requires core:stdlib — (load-plugin! \"core:stdlib\") before (load-plugin! \"" grep/plugin "\")")))

@@ -38,9 +38,9 @@ To avoid touching a real `init.scm`, keep a scratch config that just declares
 - Comments explain *why*, never *what*, and stay self-contained — no references to plan
   files or "as discussed". `;;;` documents the definition below it; `;;` marks a section
   banner or an inline aside.
-- If a change relies on a newer HUME API, bump `plugin.scm`'s `hume-version>=?` check, its
-  error message and README's **Requirements** together. `lint.sh` checks they match, and
-  `tests/lib.sh` reads the version from the check. CI picks stable vs. nightly
+- If a change relies on a newer HUME API, bump `plugin.scm`'s `grep/min-hume-version` and
+  README's **Requirements** together. `lint.sh` checks they match, and the load-time error
+  and `tests/lib.sh` read the version from that define. CI picks stable vs. nightly
   on its own; nothing in `ci.yml` needs editing. See
   [PLUGIN-AUTHORING.md](PLUGIN-AUTHORING.md#version-gating) for how the pieces fit.
 - A user-visible change adds a line under `## Unreleased` at the top of

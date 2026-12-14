@@ -18,11 +18,11 @@ FIXTURES_DIR="$REPO_ROOT/tests/fixtures"
 # The one line to change when copying this scaffolding to another plugin.
 PLUGIN_NAME="cvlmtg/grep.hume"
 
-# The minimum HUME version, read from plugin.scm's load-time check, the one
-# place it is set. lint.sh and CI read it from here.
-MIN_HUME_VERSION="$(sed -nE 's/.*\(hume-version>=\? ([0-9]+) ([0-9]+) ([0-9]+)\).*/\1.\2.\3/p' "$REPO_ROOT/plugin.scm")"
+# The minimum HUME version, read from plugin.scm's `<prefix>min-hume-version`
+# define, the one place it is set. lint.sh and CI read it from here.
+MIN_HUME_VERSION="$(sed -nE "s/^\(define [^ ]*min-hume-version '\(([0-9]+) ([0-9]+) ([0-9]+)\)\)$/\1.\2.\3/p" "$REPO_ROOT/plugin.scm")"
 if [[ ! "$MIN_HUME_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    echo "tests: plugin.scm needs exactly one (hume-version>=? X Y Z) check" >&2
+    echo "tests: plugin.scm needs exactly one (define <prefix>min-hume-version '(X Y Z))" >&2
     exit 1
 fi
 

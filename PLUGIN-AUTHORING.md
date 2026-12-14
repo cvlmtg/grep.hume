@@ -22,8 +22,7 @@ tests, lint, CI and releases.
 2. Change the lines that name this plugin:
    - `tests/lib.sh`: `PLUGIN_NAME`;
    - `scripts/lint.sh`: `PREFIX`;
-   - `plugin.scm`: the `<prefix>plugin` define, the `(hume-version>=? …)` check and the
-     version in its error message;
+   - `plugin.scm`: the `<prefix>plugin` and `<prefix>min-hume-version` defines;
    - `README.md`: the `- HUME X.Y.Z or later.` line under Requirements.
 3. In `ci.yml`, change only the package-install step: it installs `ripgrep` because this
    plugin's tests search with it.
@@ -92,14 +91,12 @@ the first time a command needs it.
 
 ### Version gating
 
-The minimum HUME version is set in `plugin.scm`'s `(hume-version>=? X Y Z)` check, which
-refuses to load on an older editor. Two places repeat it, and `lint.sh` fails if either
-differs:
+The minimum HUME version is set once, in `plugin.scm`'s
+`(define <prefix>min-hume-version '(X Y Z))`. The load-time check refuses to load on an
+older editor, with an error naming that version. The README's Requirements line repeats it,
+and `lint.sh` fails if the two differ.
 
-- the version named in that check's error message;
-- the README's Requirements line.
-
-`tests/lib.sh` reads the version from the check into `MIN_HUME_VERSION`, which CI uses to
+`tests/lib.sh` reads the version from that define into `MIN_HUME_VERSION`, which CI uses to
 pick a HUME release and which `hume_resolve` checks against the `hume` the tests drive before
 running any case. A too-old binary would otherwise fail every case in unrelated-looking
 ways, such as an opaque tmux "no server running". A nightly reports a version like
@@ -136,7 +133,7 @@ shapes, so keep them when adapting the files:
 | Check | Shape it reads |
 |---|---|
 | README's Config table lists the keys `plugin.scm` reads, no more and no fewer | table rows whose first cell is a lowercase, hyphenated quoted symbol in backticks (`` `'debounce-ms` ``), and calls of the form `(call! "stdlib/config-…" <prefix>plugin <prefix>cfg 'key …)` |
-| The README and the error message name the version `plugin.scm`'s check asks for | one `(hume-version>=? X Y Z)` and `requires HUME X.Y.Z or later` in `plugin.scm`, `- HUME X.Y.Z or later.` in the README |
+| The README names the version `plugin.scm` requires | one `(define <prefix>min-hume-version '(X Y Z))` line in `plugin.scm`, `- HUME X.Y.Z or later.` in the README |
 | Every top-level define is prefixed | `(define <prefix>name …)` and `(define (<prefix>name …) …)` |
 | No tabs or trailing whitespace in `.scm` files | every `.scm` file in the repo |
 
