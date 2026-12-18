@@ -138,20 +138,16 @@
         [else (grep/parse-grep-row row)]))
 
 ;;; #f (an accept key pressed while no row matches) is a no-op.
-;;; `goto-location!` answers #f, moving nothing, when the row's line is gone
-;;; from the file.
-(define (grep/goto! row)
+(define (grep/goto! row place)
   (when row
     (let ([hit (grep/parse-row row)])
       (if hit
-          (let ([path (grep/hit-path hit)]
-                [line (grep/hit-line hit)])
-            (unless (goto-location! (focused-pane)
-                                    (hash 'target path
-                                          'line (- line 1)
-                                          'char-col (grep/byte-col->char-col (grep/hit-text hit)
-                                                                             (grep/hit-byte-col hit))))
-              (log! 'warning (string-append "grep: " path " has no line " (number->string line)))))
+          (let ([path (grep/hit-path hit)])
+            (place (open-buffer! path)
+                   #:at (hash 'target path
+                              'line (- (grep/hit-line hit) 1)
+                              'char-col (grep/byte-col->char-col (grep/hit-text hit)
+                                                                 (grep/hit-byte-col hit)))))
           (log! 'error (string-append "grep: could not parse result row: " row))))))
 
 ;; ── Row rendering ─────────────────────────────────────────────────────────────
@@ -240,9 +236,8 @@
 
 ;;; Opens the picker seeded with `seed` (possibly ""). Every query change
 ;;; re-runs `grep/program` with the query as its pattern; an empty query
-;;; clears the rows instead of searching. The keymap's Ctrl-t/v/s place and
-;;; focus a new tab or split before calling `grep/goto!`, which targets
-;;; `(focused-pane)`.
+;;; clears the rows instead of searching. `grep/goto!` shows a hit where the
+;;; keymap's key asks.
 (define (grep/open! pane seed)
   (live-picker! pane (call! "stdlib/picker-keymap" grep/goto!)
                 #:prompt "grep: "
